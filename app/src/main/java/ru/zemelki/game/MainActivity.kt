@@ -30,8 +30,8 @@ class MainActivity : AppCompatActivity() {
     private var rewardedAdLoader: RewardedAdLoader? = null
 
     // ЗАМЕНИТЕ НА СВОИ ID ИЗ КАБИНЕТА РСЯ ПЕРЕД ПУБЛИКАЦИЕЙ В RUSTORE:
-    private val BANNER_AD_UNIT_ID = "demo-banner-yandex"
-    private val REWARDED_AD_UNIT_ID = "demo-rewarded-yandex"
+    private val BANNER_AD_UNIT_ID = "R-M-20771161-1"
+    private val REWARDED_AD_UNIT_ID = "R-M-20771161-2"
 
     @SuppressLint("SetJavaScriptEnabled")
     override fun onCreate(savedInstanceState: Bundle?) {
