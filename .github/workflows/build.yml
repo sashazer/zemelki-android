@@ -15,7 +15,7 @@ jobs:
           gradle-version: '8.5'
       - name: Build Release APK & AAB
         run: |
-          gradle assembleRelease bundleRelease
+          gradle assembleRelease bundleRelease --stacktrace
           keytool -genkey -v -keystore release.jks -alias zemelki -keyalg RSA -keysize 2048 -validity 10000 -storepass 123456 -keypass 123456 -dname "CN=Zemelki, OU=Dev, O=Indie, L=Volgograd, S=RU, C=RU"
           $ANDROID_HOME/build-tools/34.0.0/apksigner sign --ks release.jks --ks-pass pass:123456 --out app-release-signed.apk app/build/outputs/apk/release/app-release-unsigned.apk
           jarsigner -verbose -sigalg SHA256withRSA -digestalg SHA-256 -keystore release.jks -storepass 123456 app/build/outputs/bundle/release/app-release.aab zemelki
