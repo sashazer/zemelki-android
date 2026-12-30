@@ -15,15 +15,19 @@ jobs:
           gradle-version: '8.5'
       - name: Build Release APK & AAB
         run: |
-          gradle assembleRelease bundleRelease --stacktrace
+          gradle assembleRelease bundleRelease
           keytool -genkey -v -keystore release.jks -alias zemelki -keyalg RSA -keysize 2048 -validity 10000 -storepass 123456 -keypass 123456 -dname "CN=Zemelki, OU=Dev, O=Indie, L=Volgograd, S=RU, C=RU"
-          $ANDROID_HOME/build-tools/34.0.0/apksigner sign --ks release.jks --ks-pass pass:123456 --out app-release-signed.apk app/build/outputs/apk/release/app-release-unsigned.apk
-          jarsigner -verbose -sigalg SHA256withRSA -digestalg SHA-256 -keystore release.jks -storepass 123456 app/build/outputs/bundle/release/app-release.aab zemelki
+          APK_IN=$(find app/build/outputs/apk/release -name "*.apk" | head -n 1)
+          AAB_IN=$(find app/build/outputs/bundle/release -name "*.aab" | head -n 1)
+          SIGNER=$(find $ANDROID_HOME/build-tools -name "apksigner" | sort -V | tail -n 1)
+          $SIGNER sign --ks release.jks --ks-pass pass:123456 --out app-release-signed.apk "$APK_IN"
+          jarsigner -verbose -sigalg SHA256withRSA -digestalg SHA-256 -keystore release.jks -storepass 123456 "$AAB_IN" zemelki
+          cp "$AAB_IN" app-release-signed.aab
       - name: Upload APK & AAB
         uses: actions/upload-artifact@v4
         with:
           name: Zemelki-RuStore-Build
           path: |
             app-release-signed.apk
-            app/build/outputs/bundle/release/app-release.aab
+            app-release-signed.aab
             release.jks
