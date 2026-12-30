@@ -1,0 +1,307 @@
+<!DOCTYPE html><html lang="ru"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"><title>Земельки 3D</title><style>
+*{box-sizing:border-box;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent}
+body{margin:0;padding:8px 10px 60px;background:radial-gradient(circle at 50% 0%,#4d7c0f 0%,#365314 55%,#1a2e05 100%);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;color:#fff;display:flex;flex-direction:column;align-items:center;min-height:100vh;overflow:hidden;transition:background .35s}
+body::before{content:"";position:fixed;inset:0;background-image:radial-gradient(rgba(255,255,255,.07) 1px,transparent 1px);background-size:18px 18px;pointer-events:none}
+.screen{width:100%;max-width:400px;display:none;flex-direction:column;align-items:center;position:relative;z-index:1;animation:pop .2s ease-out}
+.screen.active{display:flex}
+@keyframes pop{from{opacity:0;transform:scale(.96)}to{opacity:1;transform:scale(1)}}
+@keyframes shake{0%,100%{transform:rotateX(10deg) translate(0,0)}25%{transform:rotateX(10deg) translate(-3px,2px)}50%{transform:rotateX(10deg) translate(3px,-2px)}75%{transform:rotateX(10deg) translate(-2px,-1px)}}
+.shake{animation:shake .22s ease-in-out}
+.topbar{width:100%;display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;gap:4px;flex-wrap:wrap}
+.pill{background:linear-gradient(180deg,rgba(30,41,59,.85),rgba(15,23,42,.95));border:1.5px solid rgba(255,255,255,.22);padding:4px 9px;border-radius:99px;font-size:11px;font-weight:700;box-shadow:0 3px 8px rgba(0,0,0,.35)}
+.coin-badge{background:linear-gradient(180deg,#fef08a,#f59e0b);border:1.5px solid #fffbeb;color:#451a03;padding:4px 10px;border-radius:99px;font-weight:900;font-size:13px;box-shadow:0 3px 10px rgba(245,158,11,.4)}
+button{background:linear-gradient(180deg,#64748b,#334155);border:none;border-bottom:4px solid #0f172a;color:#fff;padding:9px 12px;border-radius:14px;font-size:13px;font-weight:800;cursor:pointer;box-shadow:0 5px 12px rgba(0,0,0,.35),inset 0 1px 1px rgba(255,255,255,.3);transition:transform .07s}
+button:active{transform:translateY(3px);border-bottom-width:1px}
+button.primary-btn{width:100%;padding:12px;font-size:15px;background:linear-gradient(180deg,#4ade80,#16a34a);border-bottom:5px solid #14532d;color:#052e16;margin-bottom:8px}
+button.secondary-btn{width:100%;padding:11px;font-size:14px;background:linear-gradient(180deg,#38bdf8,#0284c7);border-bottom:4px solid #0c4a6e;color:#fff;margin-bottom:8px}
+button.shop-btn{padding:10px 8px;font-size:13px;background:linear-gradient(180deg,#c084fc,#9333ea);border-bottom:4px solid #581c87;color:#fff}
+button.loc-btn{padding:10px 8px;font-size:13px;background:linear-gradient(180deg,#fb923c,#ea580c);border-bottom:4px solid #7c2d12;color:#fff}
+button.ad-btn{background:linear-gradient(180deg,#fde047,#eab308);border-bottom:4px solid #a16207;color:#422006;font-weight:900}
+.menu-card{width:100%;background:linear-gradient(180deg,rgba(255,255,255,.16),rgba(15,23,42,.4));backdrop-filter:blur(10px);border:2px solid rgba(255,255,255,.25);border-radius:24px;padding:14px;text-align:center;box-shadow:0 18px 36px rgba(0,0,0,.5),inset 0 2px 3px rgba(255,255,255,.25)}
+.logo-wrap{width:54px;height:54px;margin:0 auto 4px;border-radius:16px;background:linear-gradient(135deg,#f59e0b,#b45309);border:2.5px solid #fef08a;display:flex;align-items:center;justify-content:center;font-size:28px;transform:rotate(-6deg);box-shadow:0 6px 15px rgba(0,0,0,.45)}
+.game-title{font-size:24px;font-weight:900;color:#fef08a;text-shadow:0 3px 0 #78350f,0 5px 12px rgba(0,0,0,.5);margin:0 0 2px}
+.game-sub{font-size:11px;color:#ecfccb;margin-bottom:10px;opacity:.9}
+.diff-selector{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-bottom:10px}
+.diff-opt{padding:7px 4px;font-size:12px;background:rgba(0,0,0,.35);border:2px solid rgba(255,255,255,.18);border-bottom-width:4px;border-radius:13px;cursor:pointer}
+.diff-opt.selected{background:linear-gradient(180deg,#3b82f6,#1d4ed8);border-color:#93c5fd;transform:translateY(-2px)}
+.grid-2{display:grid;grid-template-columns:1fr 1fr;gap:7px;width:100%;margin-bottom:8px}
+.score-pills{display:flex;gap:5px;font-size:12px;font-weight:900}
+.p1-pill{background:linear-gradient(180deg,#3b82f6,#1d4ed8);border:1.5px solid #93c5fd;color:#fff;padding:4px 9px;border-radius:99px;box-shadow:0 3px 8px rgba(0,0,0,.3)}
+.p2-pill{background:linear-gradient(180deg,#ef4444,#b91c1c);border:1.5px solid #fca5a5;color:#fff;padding:4px 9px;border-radius:99px;box-shadow:0 3px 8px rgba(0,0,0,.3)}
+.status-bar{font-size:12px;color:#fef08a;background:rgba(15,23,42,.8);padding:5px 12px;border-radius:99px;margin-bottom:8px;text-align:center;font-weight:700;border:1.5px solid rgba(254,240,138,.3)}
+.sandbox-3d-wrap{perspective:750px;margin:2px 0}
+.sandbox-frame{padding:12px;border-radius:50%;background:radial-gradient(circle at 30% 25%,#d97706,#78350f 65%,#451a03 100%);border:3px solid #fbbf24;box-shadow:0 16px 0 #3b1704,0 24px 36px rgba(0,0,0,.75),inset 0 4px 8px rgba(255,255,255,.4);transform:rotateX(10deg);transition:all .3s}
+canvas{display:block;border-radius:50%;touch-action:none;box-shadow:inset 0 10px 22px rgba(0,0,0,.65)}
+.meter-wrap{width:312px;margin-top:14px;display:none;flex-direction:column;align-items:center;gap:7px}
+.meter-wrap.active{display:flex}
+.meter-bar{position:relative;width:100%;height:24px;background:linear-gradient(90deg,#991b1b,#ef4444,#991b1b);border-radius:12px;border:2.5px solid #fff;overflow:hidden;box-shadow:0 5px 12px rgba(0,0,0,.4)}
+.meter-green{position:absolute;top:0;bottom:0;background:linear-gradient(180deg,#86efac,#22c55e)}
+.meter-cursor{position:absolute;top:0;bottom:0;width:7px;background:#fff;border-radius:4px}
+.throw-btn{width:100%;padding:11px;font-size:15px;background:linear-gradient(180deg,#4ade80,#16a34a);border-bottom:5px solid #14532d;color:#052e16;font-weight:900}
+.ad-banner-slot{position:fixed;bottom:0;left:0;right:0;height:52px;background:rgba(10,15,10,.94);border-top:1.5px solid rgba(255,255,255,.15);display:flex;align-items:center;justify-content:center;font-size:12px;color:rgba(255,255,255,.45);z-index:90}
+.modal-overlay{display:none;position:fixed;inset:0;background:rgba(5,10,15,.85);backdrop-filter:blur(6px);align-items:center;justify-content:center;flex-direction:column;z-index:100;text-align:center;padding:16px}
+.modal-overlay.show{display:flex}
+.ad-box{background:linear-gradient(180deg,#1e293b,#0f172a);border:2px solid rgba(255,255,255,.22);border-radius:24px;padding:18px;max-width:345px;width:100%;box-shadow:0 22px 45px rgba(0,0,0,.7)}
+.item-list{display:flex;flex-direction:column;gap:8px;margin:12px 0;text-align:left;max-height:50vh;overflow-y:auto;padding-right:4px}
+.shop-item{display:flex;justify-content:space-between;align-items:center;background:rgba(255,255,255,.07);padding:9px 11px;border-radius:15px;border:1.5px solid rgba(255,255,255,.12)}
+.shop-item.selected{border-color:#fbbf24;background:rgba(251,191,36,.15)}
+.item-icon{width:40px;height:40px;border-radius:12px;background:rgba(0,0,0,.4);display:flex;align-items:center;justify-content:center;margin-right:10px;flex-shrink:0;font-size:18px}
+.rescue-ring{width:64px;height:64px;border-radius:50%;border:4px solid #fbbf24;display:flex;align-items:center;justify-content:center;font-size:28px;font-weight:900;color:#fde047;margin:10px auto;background:rgba(245,158,11,.15)}
+</style></head><body>
+<div class="screen active" id="menuScreen">
+  <div class="topbar">
+    <div class="pill">🗡 <span id="menuKnifeName" style="color:#fde68a">Перочинный</span></div>
+    <div class="pill">🏆 <span id="winCount" style="color:#4ade80">0</span></div><div class="pill">🗺 <span id="menuLocName" style="color:#93c5fd">Летний двор</span></div>
+    <div class="coin-badge">🪙 <span class="coinCount">0</span></div>
+  </div>
+  <div class="menu-card">
+    <div class="logo-wrap">🗡</div>
+    <div class="game-title">ЗЕМЕЛЬКИ 3D</div>
+    <div class="game-sub">Дворовая классика в ножички</div>
+    <div style="text-align:left;font-size:11px;color:#ecfccb;margin-bottom:5px;font-weight:700">Сложность бота (награда за победу):</div>
+    <div class="diff-selector">
+      <div class="diff-opt" id="diff-0" onclick="selectDiff(0)">Новичок<br><b style="color:#fde047">+2 🪙</b></div>
+      <div class="diff-opt selected" id="diff-1" onclick="selectDiff(1)">Дворовый<br><b style="color:#fde047">+5 🪙</b></div>
+      <div class="diff-opt" id="diff-2" onclick="selectDiff(2)">Мастер<br><b style="color:#fde047">+10 🪙</b></div>
+    </div>
+    <button class="primary-btn" onclick="startGame('bot')">🤖 Играть против бота</button>
+    <button class="secondary-btn" onclick="startGame('pvp')">👥 На двоих на одном экране</button>
+    <div class="grid-2">
+      <button class="shop-btn" onclick="openShopModal()">🗡 Ножи (8)</button>
+      <button class="loc-btn" onclick="openLocModal()">🗺 Локации (6)</button>
+    </div>
+    <button class="ad-btn" style="width:100%;padding:10px;font-size:13px" onclick="openRewardAd('coins')">📺 Получить +8 🪙 за рекламу</button>
+  </div>
+</div>
+
+<div class="screen" id="gameScreen">
+  <div class="topbar">
+    <button onclick="goToMenu()" style="padding:5px 10px;border-radius:99px;font-size:12px">⬅ Меню</button>
+    <div class="score-pills">
+      <div class="p1-pill" id="p1Label">Вы: <span id="p1Pct">50</span>%</div>
+      <div class="p2-pill" id="p2Label">Бот: <span id="p2Pct">50</span>%</div>
+    </div>
+    <button class="ad-btn" style="padding:5px 9px;border-radius:99px;font-size:11px" onclick="openRewardAd('reroll')">📺 Переброс</button>
+  </div>
+  <div class="status-bar" id="statusText">Ваш ход! Проведите линию разреза</div>
+  <div class="sandbox-3d-wrap">
+    <div class="sandbox-frame" id="sandboxFrame"><canvas id="gameCanvas" width="308" height="308"></canvas></div>
+  </div>
+  <div class="meter-wrap" id="meterWrap">
+    <div class="meter-bar"><div class="meter-green" id="meterGreen"></div><div class="meter-cursor" id="meterCursor"></div></div>
+    <div style="display:flex;gap:8px;width:100%"><button onclick="cancelAim()" style="padding:11px 14px;background:linear-gradient(180deg,#64748b,#334155)">✖</button><button class="throw-btn" style="flex:1" onpointerdown="executeThrow()">🎯 ВОТКНУТЬ НОЖ!</button></div>
+  </div>
+</div>
+
+<div class="ad-banner-slot" id="ad-banner-container">[ Место для рекламного баннера РСЯ 320×50 ]</div>
+
+<div class="modal-overlay" id="shopModal"><div class="ad-box">
+  <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px"><h3 style="margin:0;color:#fde047">Магазин ножей</h3><div class="coin-badge" style="font-size:12px;padding:4px 10px">🪙 <span class="coinCount">0</span></div></div>
+  <p style="margin:0;font-size:12px;color:#cbd5e1;text-align:left">Уникальные клинки расширяют зелёную зону точности!</p>
+  <div class="item-list" id="knifeList"></div>
+  <button onclick="closeModal('shopModal')" style="width:100%">Закрыть</button>
+</div></div>
+
+<div class="modal-overlay" id="locModal"><div class="ad-box">
+  <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px"><h3 style="margin:0;color:#fb923c">Выбор локации</h3><div class="coin-badge" style="font-size:12px;padding:4px 10px">🪙 <span class="coinCount">0</span></div></div>
+  <p style="margin:0;font-size:12px;color:#cbd5e1;text-align:left">Первые 2 открыты сразу, остальные — за монетки!</p>
+  <div class="item-list" id="locList"></div>
+  <button onclick="closeModal('locModal')" style="width:100%">Закрыть</button>
+</div></div>
+
+<div class="modal-overlay" id="rescueModal"><div class="ad-box">
+  <h3 style="margin:0 0 4px;color:#f87171;font-size:20px">Почти проиграли!</h3>
+  <p style="margin:0;font-size:13px;color:#cbd5e1">Успейте посмотреть рекламу, чтобы вернуть <b>25% земли</b> и продолжить игру!</p>
+  <div class="rescue-ring" id="rescueTimer">5</div>
+  <button class="ad-btn" style="width:100%;padding:12px;font-size:15px;margin-bottom:8px" onclick="acceptRescueAd()">📺 Спастись за рекламу</button>
+  <button onclick="declineRescue()" style="width:100%;padding:10px;font-size:13px">Начать заново</button>
+</div></div>
+
+<div class="modal-overlay" id="adModal"><div class="ad-box">
+  <h3 style="margin:0 0 8px;color:#fde047">Рекламная пауза</h3>
+  <p id="adDesc" style="margin:0 0 14px;font-size:13px;color:#cbd5e1">Досмотрите ролик до конца</p>
+  <div id="adTimer" style="font-size:30px;font-weight:900;margin-bottom:14px;color:#fde047">5</div>
+  <button id="adDoneBtn" class="ad-btn" style="display:none;width:100%;padding:12px" onclick="claimAdReward()">✅ Забрать награду</button>
+</div></div>
+
+<div class="modal-overlay" id="endModal"><div class="ad-box">
+  <h2 id="endTitle" style="margin:0 0 8px">Победа!</h2>
+  <p id="endDesc" style="margin:0 0 18px;font-size:14px;color:#cbd5e1"></p>
+  <div style="display:flex;gap:8px"><button onclick="goToMenu()" style="flex:1">В меню</button><button onclick="restartCurrentMode()" class="primary-btn" style="flex:1;margin:0;padding:12px">Ещё раз</button></div>
+</div></div><script>
+const canvas=document.getElementById('gameCanvas'),ctx=canvas.getContext('2d'),SIZE=308,CENTER=154,RADIUS=152;
+const audioCtx=new(window.AudioContext||window.webkitAudioContext)();
+function playSound(t){if(audioCtx.state==='suspended')audioCtx.resume();const n=audioCtx.currentTime;if(t==='whoosh'){const o=audioCtx.createOscillator(),g=audioCtx.createGain();o.frequency.setValueAtTime(560,n);o.frequency.exponentialRampToValueAtTime(130,n+.15);g.gain.setValueAtTime(.16,n);g.gain.exponentialRampToValueAtTime(.01,n+.15);o.connect(g);g.connect(audioCtx.destination);o.start(n);o.stop(n+.15)}else if(t==='sand_stick'){const bs=audioCtx.sampleRate*.22,b=audioCtx.createBuffer(1,bs,audioCtx.sampleRate),d=b.getChannelData(0);for(let i=0;i<bs;i++)d[i]=(Math.random()*2-1)*Math.exp(-i/(bs*.35));const ns=audioCtx.createBufferSource();ns.buffer=b;const f=audioCtx.createBiquadFilter();f.type='bandpass';f.frequency.value=1150;const g=audioCtx.createGain();g.gain.setValueAtTime(.48,n);g.gain.exponentialRampToValueAtTime(.01,n+.22);ns.connect(f);f.connect(g);g.connect(audioCtx.destination);ns.start(n)}else if(t==='flat_drop'){const o=audioCtx.createOscillator(),g=audioCtx.createGain();o.frequency.setValueAtTime(105,n);o.frequency.exponentialRampToValueAtTime(42,n+.16);g.gain.setValueAtTime(.35,n);g.gain.exponentialRampToValueAtTime(.01,n+.16);o.connect(g);g.connect(audioCtx.destination);o.start(n);o.stop(n+.16)}else if(t==='coin'){const o=audioCtx.createOscillator(),g=audioCtx.createGain();o.frequency.setValueAtTime(880,n);o.frequency.setValueAtTime(1174,n+.08);g.gain.setValueAtTime(.2,n);g.gain.exponentialRampToValueAtTime(.01,n+.25);o.connect(g);g.connect(audioCtx.destination);o.start(n);o.stop(n+.25)}}
+const KNIVES=[
+{id:'classic',name:'Перочинный',desc:'Классика двора',price:0,zone:28,handle:'#92400e',blade:'#e2e8f0',svg:'<svg width="28" height="28" viewBox="0 0 32 32"><path d="M18 14 L29 3 L26 15 Z" fill="#f1f5f9"/><rect x="5" y="13" width="14" height="5" rx="2" transform="rotate(-45 12 15)" fill="#92400e"/></svg>'},
+{id:'belka',name:'Советский «Белка»',desc:'Легенда СССР (+точность)',price:15,zone:34,handle:'#1e293b',blade:'#ffffff',svg:'<svg width="28" height="28" viewBox="0 0 32 32"><path d="M17 13 L29 4 L25 16 Z" fill="#fff"/><rect x="4" y="13" width="15" height="6" rx="2" transform="rotate(-45 12 16)" fill="#1e293b"/><circle cx="10" cy="21" r="1.5" fill="#fbbf24"/></svg>'},
+{id:'swiss',name:'Швейцарский',desc:'С крестом (+точность)',price:25,zone:39,handle:'#dc2626',blade:'#f8fafc',svg:'<svg width="28" height="28" viewBox="0 0 32 32"><path d="M18 14 L29 3 L26 15 Z" fill="#f8fafc"/><rect x="4" y="13" width="15" height="6" rx="2" transform="rotate(-45 12 16)" fill="#dc2626"/><path d="M10 18 v4 M8 20 h4" stroke="#fff" stroke-width="1.5"/></svg>'},
+{id:'finka',name:'Охотничья финка',desc:'Наборная рукоять (+баланс)',price:40,zone:44,handle:'#78350f',blade:'#cbd5e1',svg:'<svg width="28" height="28" viewBox="0 0 32 32"><path d="M18 13 L30 2 L26 16 Z" fill="#cbd5e1"/><rect x="14" y="10" width="3" height="9" transform="rotate(-45 16 15)" fill="#fbbf24"/><rect x="4" y="14" width="13" height="5" rx="2" transform="rotate(-45 11 17)" fill="#78350f"/></svg>'},
+{id:'butterfly',name:'Нож-бабочка',desc:'Двойная рукоять (+баланс)',price:60,zone:49,handle:'#e11d48',blade:'#f8fafc',svg:'<svg width="28" height="28" viewBox="0 0 32 32"><path d="M17 14 L29 3 L25 16 Z" fill="#f8fafc"/><rect x="3" y="12" width="14" height="2.5" transform="rotate(-45 11 15)" fill="#e11d48"/><rect x="6" y="16" width="14" height="2.5" transform="rotate(-45 13 18)" fill="#9f1239"/></svg>'},
+{id:'kunai',name:'Ниндзя Кунай',desc:'Метательный клинок',price:85,zone:54,handle:'#d97706',blade:'#38bdf8',svg:'<svg width="28" height="28" viewBox="0 0 32 32"><polygon points="15,12 29,3 20,17" fill="#38bdf8"/><line x1="9" y1="23" x2="17" y2="15" stroke="#d97706" stroke-width="3"/><circle cx="7" cy="25" r="3" fill="none" stroke="#d97706" stroke-width="2"/></svg>'},
+{id:'karambit',name:'Керамбит «Тигр»',desc:'Хищный коготь',price:120,zone:60,handle:'#111827',blade:'#f97316',svg:'<svg width="28" height="28" viewBox="0 0 32 32"><path d="M16 14 Q24 6 29 14 Q22 12 18 17 Z" fill="#f97316"/><path d="M8 22 Q12 16 17 15" stroke="#111827" stroke-width="5" fill="none"/><circle cx="7" cy="24" r="3.5" fill="none" stroke="#f97316" stroke-width="2"/></svg>'},
+{id:'gold',name:'Золотой клинок',desc:'Макс. зелёная зона',price:180,zone:68,handle:'#713f12',blade:'#fde047',svg:'<svg width="28" height="28" viewBox="0 0 32 32"><path d="M17 13 L30 2 L26 16 Z" fill="#fde047"/><rect x="14" y="10" width="3" height="9" transform="rotate(-45 16 15)" fill="#ef4444"/><rect x="4" y="14" width="13" height="5" rx="2" transform="rotate(-45 11 17)" fill="#713f12"/></svg>'}
+];const LOCATIONS=[
+{id:'yard',icon:'🏡',name:'Летний двор',desc:'Тёплый газон и деревянная песочница',price:0,bg:'radial-gradient(circle at 50% 0%,#4d7c0f 0%,#365314 55%,#1a2e05 100%)',frame:'radial-gradient(circle at 30% 25%,#d97706,#78350f 65%,#451a03 100%)',border:'#fbbf24',c1:[37,120,230],c2:[225,60,60],line:[255,251,235]},
+{id:'beach',icon:'🏖',name:'Морской пляж',desc:'Солнечный берег и ракушечник',price:0,bg:'radial-gradient(circle at 50% 0%,#0284c7 0%,#0369a1 50%,#0c4a6e 100%)',frame:'radial-gradient(circle at 30% 25%,#fde68a,#d97706 70%,#92400e 100%)',border:'#fef08a',c1:[14,165,233],c2:[244,63,94],line:[255,255,255]},
+{id:'stadium',icon:'⚽',name:'Школьный стадион',desc:'Изумрудный газон и разметка',price:20,bg:'radial-gradient(circle at 50% 0%,#15803d 0%,#166534 55%,#052e16 100%)',frame:'radial-gradient(circle at 30% 25%,#f8fafc,#94a3b8 70%,#475569 100%)',border:'#ffffff',c1:[59,130,246],c2:[234,88,12],line:[254,240,138]},
+{id:'autumn',icon:'🍂',name:'Осенний парк',desc:'Багряные листья и влажный грунт',price:40,bg:'radial-gradient(circle at 50% 0%,#b45309 0%,#7c2d12 55%,#431407 100%)',frame:'radial-gradient(circle at 30% 25%,#78350f,#451a03 70%,#1c0a00 100%)',border:'#f59e0b',c1:[217,119,6],c2:[147,51,234],line:[254,243,199]},
+{id:'winter',icon:'❄️',name:'Зимний сугроб',desc:'Морозный двор и утоптанный снег',price:70,bg:'radial-gradient(circle at 50% 0%,#38bdf8 0%,#1e3a8a 55%,#0f172a 100%)',frame:'radial-gradient(circle at 30% 25%,#e0f2fe,#7dd3fc 70%,#0284c7 100%)',border:'#ffffff',c1:[2,132,199],c2:[225,29,72],line:[255,255,255]},
+{id:'mars',icon:'🚀',name:'Марсианский кратер',desc:'Красный песок и далёкие звёзды',price:110,bg:'radial-gradient(circle at 50% 0%,#7f1d1d 0%,#31102f 55%,#090d16 100%)',frame:'radial-gradient(circle at 30% 25%,#64748b,#334155 70%,#0f172a 100%)',border:'#38bdf8',c1:[6,182,212],c2:[236,72,153],line:[165,243,252]}
+];
+let wins=parseInt(localStorage.getItem('zemelki_wins')||'0',10),floatingTexts=[];
+let coins=parseInt(localStorage.getItem('zemelki_coins')||'0',10),unlockedKnives=JSON.parse(localStorage.getItem('zemelki_knives')||'["classic"]'),currentKnifeId=localStorage.getItem('zemelki_cur_knife')||'classic',unlockedLocs=JSON.parse(localStorage.getItem('zemelki_locs')||'["yard","beach"]'),currentLocId=localStorage.getItem('zemelki_cur_loc')||'yard';
+function getCurrentKnife(){return KNIVES.find(k=>k.id===currentKnifeId)||KNIVES[0]}
+function getCurrentLoc(){return LOCATIONS.find(l=>l.id===currentLocId)||LOCATIONS[0]}
+function applyLocationTheme(){const loc=getCurrentLoc();document.body.style.background=loc.bg;const f=document.getElementById('sandboxFrame');if(f){f.style.background=loc.frame;f.style.borderColor=loc.border}document.getElementById('menuLocName').textContent=loc.name}
+function addCoins(a){coins+=a;localStorage.setItem('zemelki_coins',coins.toString());updateCoinUI()}
+function updateCoinUI(){document.querySelectorAll('.coinCount').forEach(e=>e.textContent=coins);document.getElementById('menuKnifeName').textContent=getCurrentKnife().name;const wc=document.getElementById('winCount');if(wc)wc.textContent=wins;applyLocationTheme()}
+const DIFFS=[{id:'easy',name:'Новичок',reward:2,stickChance:.55,attempts:12},{id:'mid',name:'Дворовый',reward:5,stickChance:.75,attempts:30},{id:'hard',name:'Мастер',reward:10,stickChance:.9,attempts:65}];
+let diffIdx=1,gameMode='bot';
+function selectDiff(i){diffIdx=i;for(let j=0;j<3;j++)document.getElementById('diff-'+j).classList.toggle('selected',j===i)}
+function showScreen(id){document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));document.getElementById(id).classList.add('active')}
+function goToMenu(){stopMeter();clearInterval(rescueInt);closeModal('rescueModal');closeModal('endModal');updateCoinUI();showScreen('menuScreen')}
+function startGame(m){gameMode=m;showScreen('gameScreen');initGame()}
+function restartCurrentMode(){clearInterval(rescueInt);closeModal('rescueModal');closeModal('endModal');initGame()}
+function closeModal(id){document.getElementById(id).classList.remove('show');updateCoinUI()}
+function openShopModal(){const l=document.getElementById('knifeList');l.innerHTML='';KNIVES.forEach(k=>{const u=unlockedKnives.includes(k.id),s=currentKnifeId===k.id,c=coins>=k.price,it=document.createElement('div');it.className='shop-item'+(s?' selected':'');let act=s?'<span style="color:#fde047;font-size:12px;font-weight:800">✓ Выбран</span>':u?`<button onclick="selectKnife('${k.id}')" style="padding:6px 12px;font-size:12px">Взять</button>`:`<button onclick="buyKnife('${k.id}')" style="padding:6px 11px;font-size:12px;${c?'background:linear-gradient(180deg,#4ade80,#16a34a);color:#052e16;border-bottom-color:#14532d':'opacity:.45'}">${k.price} 🪙</button>`;it.innerHTML=`<div style="display:flex;align-items:center"><div class="item-icon">${k.svg}</div><div><div style="font-weight:800;font-size:14px">${k.name}</div><div style="font-size:11px;color:#94a3b8">${k.desc}</div></div></div><div>${act}</div>`;l.appendChild(it)});document.getElementById('shopModal').classList.add('show')}
+function buyKnife(id){const k=KNIVES.find(x=>x.id===id);if(!k||unlockedKnives.includes(id))return;if(coins<k.price){alert('Нужно '+k.price+' 🪙');return}addCoins(-k.price);playSound('coin');unlockedKnives.push(id);localStorage.setItem('zemelki_knives',JSON.stringify(unlockedKnives));selectKnife(id)}
+function selectKnife(id){currentKnifeId=id;localStorage.setItem('zemelki_cur_knife',id);openShopModal()}
+function openLocModal(){const l=document.getElementById('locList');l.innerHTML='';LOCATIONS.forEach(loc=>{const u=unlockedLocs.includes(loc.id),s=currentLocId===loc.id,c=coins>=loc.price,it=document.createElement('div');it.className='shop-item'+(s?' selected':'');let act=s?'<span style="color:#fde047;font-size:12px;font-weight:800">✓ Выбрана</span>':u?`<button onclick="selectLoc('${loc.id}')" style="padding:6px 12px;font-size:12px">Выбрать</button>`:`<button onclick="buyLoc('${loc.id}')" style="padding:6px 11px;font-size:12px;${c?'background:linear-gradient(180deg,#4ade80,#16a34a);color:#052e16;border-bottom-color:#14532d':'opacity:.45'}">${loc.price} 🪙</button>`;it.innerHTML=`<div style="display:flex;align-items:center"><div class="item-icon" style="background:${loc.bg}">${loc.icon}</div><div><div style="font-weight:800;font-size:14px">${loc.name}</div><div style="font-size:11px;color:#94a3b8">${loc.desc}</div></div></div><div>${act}</div>`;l.appendChild(it)});document.getElementById('locModal').classList.add('show')}
+function buyLoc(id){const loc=LOCATIONS.find(x=>x.id===id);if(!loc||unlockedLocs.includes(id))return;if(coins<loc.price){alert('Нужно '+loc.price+' 🪙');return}addCoins(-loc.price);playSound('coin');unlockedLocs.push(id);localStorage.setItem('zemelki_locs',JSON.stringify(unlockedLocs));selectLoc(id)}
+function selectLoc(id){currentLocId=id;localStorage.setItem('zemelki_cur_loc',id);applyLocationTheme();openLocModal()}function drawRealisticKnife(k){
+  ctx.save();const sc=k.flyScale||1;ctx.translate(k.x,k.y);ctx.scale(sc,sc);ctx.rotate(k.angle+(k.flySpin||0));
+  ctx.save();ctx.fillStyle='rgba(0,0,0,0.42)';
+  if(k.stuck&&sc<=1.02){ctx.beginPath();ctx.ellipse(9,5,15,4.5,0.35,0,6.28);ctx.fill()}
+  else{ctx.beginPath();ctx.ellipse(2,7,23,5.5,0,0,6.28);ctx.fill()}
+  ctx.restore();
+  if(k.stuck&&sc<=1.02)ctx.rotate(-1.46);
+  const bg=ctx.createLinearGradient(0,-5,24,5);bg.addColorStop(0,'#94a3b8');bg.addColorStop(0.5,k.blade);bg.addColorStop(1,'#fff');
+  ctx.fillStyle=bg;ctx.beginPath();
+  if(k.id==='karambit'){ctx.moveTo(0,-3.5);ctx.quadraticCurveTo(15,-7,24,7);ctx.quadraticCurveTo(13,1,0,3.5)}
+  else if(k.id==='kunai'){ctx.moveTo(0,-2);ctx.lineTo(11,-6.5);ctx.lineTo(26,0);ctx.lineTo(11,6.5);ctx.lineTo(0,2)}
+  else if(k.id==='belka'||k.id==='finka'){ctx.moveTo(0,-4);ctx.lineTo(16,-4);ctx.lineTo(25,0);ctx.lineTo(18,4);ctx.lineTo(0,4)}
+  else{ctx.moveTo(0,-3.5);ctx.lineTo(17,-3.5);ctx.lineTo(25,0);ctx.lineTo(17,3.5);ctx.lineTo(0,3.5)}
+  ctx.closePath();ctx.fill();ctx.strokeStyle='rgba(15,23,42,0.4)';ctx.lineWidth=0.8;ctx.stroke();
+  if(k.id!=='karambit'){ctx.strokeStyle='rgba(0,0,0,0.3)';ctx.lineWidth=1.1;ctx.beginPath();ctx.moveTo(2,0);ctx.lineTo(15,0);ctx.stroke()}
+  ctx.fillStyle=(k.id==='finka'||k.id==='gold')?'#fbbf24':'#cbd5e1';
+  if(k.id==='finka'||k.id==='gold')ctx.fillRect(-2.5,-7,3.5,14);else ctx.fillRect(-2,-5,3,10);
+  ctx.fillStyle=k.handle;
+  if(k.id==='butterfly'){ctx.fillRect(-21,-5,19,3.5);ctx.fillRect(-21,1.5,19,3.5);ctx.fillStyle='#cbd5e1';ctx.fillRect(-21,-5,2,10)}
+  else{ctx.beginPath();ctx.roundRect(-21,-4.5,19.5,9,3);ctx.fill();ctx.strokeStyle='rgba(0,0,0,0.45)';ctx.lineWidth=0.8;ctx.stroke()}
+  if(k.id==='swiss'){ctx.fillStyle='#fff';ctx.fillRect(-13,-1,6,2);ctx.fillRect(-11,-3,2,6)}
+  else if(k.id==='kunai'||k.id==='karambit'){ctx.strokeStyle=k.handle;ctx.lineWidth=2.8;ctx.beginPath();ctx.arc(-25,0,4.5,0,6.28);ctx.stroke()}
+  else if(k.id==='gold'){ctx.fillStyle='#ef4444';ctx.beginPath();ctx.arc(-7,0,1.6,0,6.28);ctx.arc(-15,0,1.6,0,6.28);ctx.fill()}
+  else{ctx.fillStyle='#fde047';ctx.beginPath();ctx.arc(-7,0,1.3,0,6.28);ctx.arc(-15,0,1.3,0,6.28);ctx.fill()}
+  ctx.restore();
+}
+let grid=new Uint8Array(SIZE*SIZE),turn=1,isDragging=false,dragStart=null,dragEnd=null,pendingCut=null,knifeAnim=null,gameOver=false,particles=[],meterPos=0,meterDir=1,meterRaf=null,greenStart=35,greenWidth=30,rescueUsed=false,rescueInt=null,lineValid=true;
+function spawnSandParticles(x,y,c){for(let i=0;i<18;i++){let a=Math.random()*6.28,s=1.5+Math.random()*4;particles.push({x,y,vx:Math.cos(a)*s,vy:Math.sin(a)*s,life:1,color:c})}}
+function sliceTerritory(x1,y1,x2,y2,pl,dryRun=false){
+  const en=pl===1?2:1,nx=-(y2-y1),ny=x2-x1;
+  let tc=0;for(let i=0;i<grid.length;i++)if(grid[i]>0)tc++;
+  let sm=new Int8Array(SIZE*SIZE),sA=0,sB=0;
+  for(let y=0;y<SIZE;y++)for(let x=0;x<SIZE;x++){
+    let idx=y*SIZE+x;
+    if(grid[idx]===en){
+      if((x-x1)*nx+(y-y1)*ny>=0){sm[idx]=1;sA++;}
+      else{sm[idx]=2;sB++;}
+    }
+  }
+  if(sA<50||sB<50)return 0;
+  const ts=sA<sB?1:2,cap=Math.min(sA,sB);
+  // Разрешаем отрезать до 42% всего круга за один бросок
+  if(cap>tc*0.42)return -1;
+  if(dryRun)return cap;
+  for(let i=0;i<grid.length;i++)if(sm[i]===ts)grid[i]=pl;
+  return cap;
+}
+function draw(){
+  const loc=getCurrentLoc(),img=ctx.createImageData(SIZE,SIZE),d=img.data;
+  for(let y=0;y<SIZE;y++)for(let x=0;x<SIZE;x++){
+    let i=y*SIZE+x,idx=i*4,c=grid[i];if(!c){d[idx+3]=0;continue}
+    let g=(((x*37+y*17)%11)-5)*2,sh=Math.round((CENTER-y)*0.12);
+    let te=y>1&&grid[i-SIZE]!==c&&grid[i-SIZE]!==0,be=y<SIZE-2&&grid[i+SIZE]!==c&&grid[i+SIZE]!==0,se=(x>1&&grid[i-1]!==c)||(x<SIZE-2&&grid[i+1]!==c);
+    if(te){d[idx]=loc.line[0];d[idx+1]=loc.line[1];d[idx+2]=loc.line[2];d[idx+3]=255}
+    else if(be){let b=c===1?loc.c1:loc.c2;d[idx]=Math.max(0,b[0]-75);d[idx+1]=Math.max(0,b[1]-75);d[idx+2]=Math.max(0,b[2]-75);d[idx+3]=255}
+    else if(se){d[idx]=loc.line[0];d[idx+1]=loc.line[1];d[idx+2]=loc.line[2];d[idx+3]=220}
+    else if(c===1){d[idx]=Math.min(255,Math.max(0,loc.c1[0]+g+sh));d[idx+1]=Math.min(255,Math.max(0,loc.c1[1]+g+sh));d[idx+2]=Math.min(255,Math.max(0,loc.c1[2]+g+sh));d[idx+3]=255}
+    else{d[idx]=Math.min(255,Math.max(0,loc.c2[0]+g+sh));d[idx+1]=Math.min(255,Math.max(0,loc.c2[1]+g+sh));d[idx+2]=Math.min(255,Math.max(0,loc.c2[2]+g+sh));d[idx+3]=255}
+  }
+  ctx.putImageData(img,0,0);
+  for(let p of particles){ctx.fillStyle=p.color;ctx.globalAlpha=Math.max(0,p.life);ctx.beginPath();ctx.arc(p.x,p.y,2.5,0,6.28);ctx.fill()}
+  ctx.globalAlpha=1;
+  const lA=isDragging?dragStart:(pendingCut?pendingCut.p1:null),lB=isDragging?dragEnd:(pendingCut?pendingCut.p2:null);
+  if(lA&&lB){ctx.save();ctx.strokeStyle=lineValid?'#fef08a':'#f87171';ctx.lineWidth=3.5;ctx.setLineDash([7,5]);ctx.beginPath();let dx=lB.x-lA.x,dy=lB.y-lA.y,ln=Math.hypot(dx,dy);if(ln>5){let ux=dx/ln,uy=dy/ln;ctx.moveTo(lA.x-ux*400,lA.y-uy*400);ctx.lineTo(lA.x+ux*400,lA.y+uy*400)}ctx.stroke();ctx.restore()}
+  if(knifeAnim)drawRealisticKnife(knifeAnim);
+  for(let ft of floatingTexts){
+    ctx.save();ctx.globalAlpha=Math.max(0,ft.life);
+    ctx.font='900 18px sans-serif';ctx.textAlign='center';
+    ctx.strokeStyle='rgba(0,0,0,0.85)';ctx.lineWidth=4;ctx.strokeText(ft.text,ft.x,ft.y);
+    ctx.fillStyle=ft.color;ctx.fillText(ft.text,ft.x,ft.y);
+    ctx.restore();
+  }
+}
+function getPlayerName(p){return p===1?(gameMode==='bot'?'Вы':'Синий'):(gameMode==='bot'?'Бот':'Красный')}
+function initGame(){gameOver=false;rescueUsed=false;turn=1;knifeAnim=null;pendingCut=null;particles=[];lineValid=true;stopMeter();clearInterval(rescueInt);closeModal('rescueModal');closeModal('endModal');applyLocationTheme();document.getElementById('p1Label').innerHTML=`${getPlayerName(1)}: <span id="p1Pct">50</span>%`;document.getElementById('p2Label').innerHTML=`${getPlayerName(2)}: <span id="p2Pct">50</span>%`;document.getElementById('statusText').textContent=`Ход (${getPlayerName(1)})! Проведите линию разреза`;for(let y=0;y<SIZE;y++)for(let x=0;x<SIZE;x++){let dx=x-CENTER,dy=y-CENTER;grid[y*SIZE+x]=(dx*dx+dy*dy<=RADIUS*RADIUS)?(y>=CENTER?1:2):0}updateScores();draw()}
+function updateScores(){let p1=0,p2=0,t=0;for(let i=0;i<grid.length;i++){if(grid[i]===1){p1++;t++}else if(grid[i]===2){p2++;t++}}let c1=Math.round(p1/t*100),c2=100-c1;document.getElementById('p1Pct').textContent=c1;document.getElementById('p2Pct').textContent=c2;if(!gameOver){if(c2<=12)finishGame(1,c1);else if(c1<=12)finishGame(2,c2)}}
+function finishGame(w,wp){gameOver=true;stopMeter();if(gameMode==='bot'&&w===2&&!rescueUsed){rescueUsed=true;let s=5;const te=document.getElementById('rescueTimer');te.textContent=s;document.getElementById('rescueModal').classList.add('show');clearInterval(rescueInt);rescueInt=setInterval(()=>{s--;if(s>0)te.textContent=s;else{clearInterval(rescueInt);declineRescue()}},1000);return}showFinalEndModal(w,wp)}
+function declineRescue(){clearInterval(rescueInt);closeModal('rescueModal');showFinalEndModal(2,0)}
+function acceptRescueAd(){clearInterval(rescueInt);closeModal('rescueModal');openRewardAd('rescue')}
+function restorePlayerTerritory(){for(let y=Math.floor(SIZE*0.66);y<SIZE;y++)for(let x=0;x<SIZE;x++)if(grid[y*SIZE+x]===2)grid[y*SIZE+x]=1;gameOver=false;turn=1;knifeAnim=null;updateScores();draw();document.getElementById('statusText').textContent='Земля восстановлена! Ваш ход'}
+function showFinalEndModal(w,wp){if(gameMode==='bot'){if(w===1){wins++;localStorage.setItem('zemelki_wins',wins.toString());const r=DIFFS[diffIdx].reward;addCoins(r);playSound('coin');document.getElementById('endTitle').textContent='Победа! 🎉';document.getElementById('endDesc').innerHTML=`Захвачено ${wp}% земли!<br><b style="color:#fde047;font-size:18px">Награда: +${r} 🪙</b>`}else{document.getElementById('endTitle').textContent='Поражение 😔';document.getElementById('endDesc').textContent='Бот отрезал почти всю вашу землю.'}}else{document.getElementById('endTitle').textContent=`Победил ${getPlayerName(w)}! 🎉`;document.getElementById('endDesc').textContent=`Захвачено ${wp}% территории!`}document.getElementById('endModal').classList.add('show')}function getPos(e){const r=canvas.getBoundingClientRect(),cx=e.touches?e.touches[0].clientX:e.clientX,cy=e.touches?e.touches[0].clientY:e.clientY;return{x:(cx-r.left)*(SIZE/r.width),y:(cy-r.top)*(SIZE/r.height)}}
+canvas.addEventListener('pointerdown',e=>{if(gameOver||pendingCut||(gameMode==='bot'&&turn!==1))return;isDragging=true;dragStart=getPos(e);dragEnd=dragStart;lineValid=true});
+canvas.addEventListener('pointermove',e=>{if(!isDragging)return;dragEnd=getPos(e);if(Math.hypot(dragEnd.x-dragStart.x,dragEnd.y-dragStart.y)>15){let t=sliceTerritory(dragStart.x,dragStart.y,dragEnd.x,dragEnd.y,turn,true);lineValid=(t!==-1);document.getElementById('statusText').textContent=lineValid?'Отпустите, чтобы прицелиться':'Слишком большой кусок! Режь мельче'}draw()});
+canvas.addEventListener('pointerup',()=>{if(!isDragging)return;isDragging=false;if(Math.hypot(dragEnd.x-dragStart.x,dragEnd.y-dragStart.y)<15){draw();return}if(!lineValid){lineValid=true;document.getElementById('statusText').textContent='Слишком большой кусок! Режь ближе к краю';draw();return}pendingCut={p1:dragStart,p2:dragEnd};startMeter();draw()});
+function startMeter(){const k=getCurrentKnife();greenWidth=k.zone;greenStart=50-greenWidth/2;meterPos=0;meterDir=1;document.getElementById('meterGreen').style.left=greenStart+'%';document.getElementById('meterGreen').style.width=greenWidth+'%';document.getElementById('meterWrap').classList.add('active');document.getElementById('statusText').textContent=`${getPlayerName(turn)}: поймайте зелёную зону!`;function loop(){meterPos+=meterDir*1.95;if(meterPos>=98){meterPos=98;meterDir=-1}if(meterPos<=0){meterPos=0;meterDir=1}document.getElementById('meterCursor').style.left=meterPos+'%';meterRaf=requestAnimationFrame(loop)}meterRaf=requestAnimationFrame(loop)}
+function cancelAim(){pendingCut=null;stopMeter();draw();document.getElementById('statusText').textContent='Прицел сброшен. Проведите новую линию';}
+function stopMeter(){cancelAnimationFrame(meterRaf);document.getElementById('meterWrap').classList.remove('active')}
+function animateEffects(){let a=false;if(particles.length){particles.forEach(p=>{p.x+=p.vx;p.y+=p.vy;p.life-=.06});particles=particles.filter(p=>p.life>0);a=true}
+  if(floatingTexts.length){floatingTexts.forEach(f=>{f.y-=0.9;f.life-=.025});floatingTexts=floatingTexts.filter(f=>f.life>0);a=true}if(knifeAnim&&knifeAnim.flyScale>1){knifeAnim.flyScale=Math.max(1,knifeAnim.flyScale-0.14);knifeAnim.flySpin*=0.6;a=true}draw();if(a)requestAnimationFrame(animateEffects)}
+function triggerShake(){const f=document.getElementById('sandboxFrame');f.classList.remove('shake');void f.offsetWidth;f.classList.add('shake')}
+function executeThrow(){
+  if(!pendingCut||gameOver||(gameMode==='bot'&&turn!==1))return;
+  stopMeter();playSound('whoosh');
+  const cut=pendingCut;pendingCut=null;
+  const activePlayer=turn;
+  const nextPlayer=activePlayer===1?2:1;
+  const k=activePlayer===1?getCurrentKnife():{id:'classic',handle:'#7f1d1d',blade:'#e2e8f0'};
+  const stuck=meterPos>=greenStart&&meterPos<=(greenStart+greenWidth);
+  let mx=(cut.p1.x+cut.p2.x)/2,my=(cut.p1.y+cut.p2.y)/2;
+  knifeAnim={x:mx,y:my,angle:Math.atan2(cut.p2.y-cut.p1.y,cut.p2.x-cut.p1.x),stuck,id:k.id,handle:k.handle,blade:k.blade,flyScale:1.7,flySpin:1.2};
+
+  // Блокируем ввод на время полёта ножа (130 мс)
+  turn=0;
+
+  setTimeout(()=>{
+    if(stuck){
+      playSound('sand_stick');triggerShake();spawnSandParticles(mx,my,'#fef08a');
+      let c=sliceTerritory(cut.p1.x,cut.p1.y,cut.p2.x,cut.p2.y,activePlayer,false);
+      if(c>0){
+        let pctGain=Math.max(1,Math.round(c/740));
+        floatingTexts.push({x:mx,y:my-10,text:'+'+pctGain+'%',color:'#fde047',life:1.2});
+        if(Math.abs(meterPos-50)<=4 && activePlayer===1){
+          addCoins(2);
+          floatingTexts.push({x:mx,y:my-32,text:'ИДЕАЛ! +2 🪙',color:'#4ade80',life:1.4});
+        }
+        updateScores();
+      }
+      if(!gameOver)document.getElementById('statusText').textContent=c>0?`Отрезано! Ходит ${getPlayerName(nextPlayer)}`:`Воткнулся мимо! Ходит ${getPlayerName(nextPlayer)}`;
+    }else{
+      playSound('flat_drop');spawnSandParticles(mx,my,'#e7c697');
+      document.getElementById('statusText').textContent=`Упал плашмя! Ходит ${getPlayerName(nextPlayer)}`;
+    }
+    draw();
+    if(!gameOver){
+      turn=nextPlayer;
+      if(gameMode==='bot'&&turn===2)setTimeout(botTurn,850);
+    }
+  },130);
+
+  animateEffects();
+}
+function botTurn(){if(gameOver||gameMode!=='bot')return;const d=DIFFS[diffIdx];document.getElementById('statusText').textContent='Бот прицеливается...';let pts=[];for(let y=4;y<SIZE-4;y+=4)for(let x=4;x<SIZE-4;x+=4)if(grid[y*SIZE+x]===1)pts.push({x,y});let bc=null,bg=-1;if(pts.length>0){for(let a=0;a<d.attempts;a++){let pt=pts[Math.floor(Math.random()*pts.length)],ang=(Math.random()-.5)*3.14,x2=pt.x+Math.cos(ang)*50,y2=pt.y+Math.sin(ang)*50,g=sliceTerritory(pt.x,pt.y,x2,y2,2,true);if(g>bg&&g>0){bg=g;bc={x1:pt.x,y1:pt.y,x2,y2,angle:ang}}}if(!bc){let pt=pts[Math.floor(Math.random()*pts.length)],ang=Math.random()*6.28;bc={x1:pt.x,y1:pt.y,x2:pt.x+Math.cos(ang)*50,y2:pt.y+Math.sin(ang)*50,angle:ang}}}if(bc){playSound('whoosh');const bs=Math.random()<d.stickChance;knifeAnim={x:bc.x1,y:bc.y1,angle:bc.angle,stuck:bs,id:'finka',handle:'#7f1d1d',blade:'#e2e8f0',flyScale:1.7,flySpin:1.2};setTimeout(()=>{if(bs){playSound('sand_stick');triggerShake();spawnSandParticles(bc.x1,bc.y1,'#fef08a');let c=sliceTerritory(bc.x1,bc.y1,bc.x2,bc.y2,2,false);if(c>0)updateScores();if(!gameOver)document.getElementById('statusText').textContent=c>0?'Бот отрезал землю! Ваш ход':'Бот воткнулся мимо! Ваш ход'}else{playSound('flat_drop');document.getElementById('statusText').textContent='У бота нож упал плашмя! Ваш ход'}draw()},120)}animateEffects();if(!gameOver)turn=1}
+let adAction=null,adTimerInt=null;
+function openRewardAd(a){if(a==='reroll'&&gameOver)return;adAction=a;if(window.Android&&typeof window.Android.showRewardedAd==='function'){window.Android.showRewardedAd();return}document.getElementById('adDesc').textContent=a==='coins'?'Посмотрите ролик, чтобы получить +8 🪙!':a==='rescue'?'Досмотрите ролик, чтобы вернуть 25% земли!':'Дополнительный бросок ножа!';const m=document.getElementById('adModal'),t=document.getElementById('adTimer'),b=document.getElementById('adDoneBtn');let s=5;t.style.display='block';t.textContent=s;b.style.display='none';m.classList.add('show');clearInterval(adTimerInt);adTimerInt=setInterval(()=>{s--;if(s>0)t.textContent=s;else{clearInterval(adTimerInt);t.style.display='none';b.style.display='block'}},1000)}
+function claimAdReward(){document.getElementById('adModal').classList.remove('show');if(adAction==='coins'){addCoins(8);playSound('coin')}else if(adAction==='rescue'){restorePlayerTerritory()}else{pendingCut=null;stopMeter();document.getElementById('statusText').textContent=`Бонусный бросок (${getPlayerName(turn)})!`}}
+updateCoinUI();</script></body></html>
