@@ -1,12 +1,13 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://android.com"
-    package="ru.zemelki.game">
+    xmlns:tools="http://android.com">
 
     <uses-permission android:name="android.permission.INTERNET" />
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
 
     <application
         android:allowBackup="true"
+        tools:replace="android:allowBackup"
         android:label="Земельки 3D"
         android:supportsRtl="true"
         android:theme="@style/Theme.AppCompat.NoActionBar">
